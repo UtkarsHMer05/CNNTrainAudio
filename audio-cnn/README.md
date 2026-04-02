@@ -34,67 +34,66 @@ It is responsible for:
 
 ```mermaid
 flowchart TD
-	U[User] --> P[page.tsx]
-	P --> F[File input (.wav)]
-	F --> R[FileReader -> ArrayBuffer]
-	R --> B64[Base64 encode]
-	B64 --> API[fetch POST inference endpoint]
-	API --> RES[JSON response]
-	RES --> S1[Top predictions card]
-	RES --> S2[Input spectrogram card]
-	RES --> S3[Waveform card]
-	RES --> S4[Feature-map grid card]
-
-	S1 --> PR[Progress bars + confidence badges]
-	S2 --> FM[FeatureMap component]
-	S3 --> WF[Waveform component]
-	S4 --> FM2[FeatureMap internal layers]
+  U["User"] --> P["page.tsx"];
+  P --> F["File input WAV"];
+  F --> R["FileReader to ArrayBuffer"];
+  R --> B64["Base64 encode"];
+  B64 --> API["POST inference endpoint"];
+  API --> RES["JSON response"];
+  RES --> S1["Top predictions card"];
+  RES --> S2["Input spectrogram card"];
+  RES --> S3["Waveform card"];
+  RES --> S4["Feature-map grid card"];
+  S1 --> PR["Progress bars and confidence badges"];
+  S2 --> FM["FeatureMap component"];
+  S3 --> WF["Waveform component"];
+  S4 --> FM2["FeatureMap internal layers"];
 ```
 
 ### 2) Upload and render sequence
 
 ```mermaid
 sequenceDiagram
-	autonumber
-	participant User as User
-	participant UI as page.tsx
-	participant Browser as FileReader
-	participant API as Modal endpoint
-	participant Viz as React components
+  autonumber
+  participant User as User
+  participant UI as page.tsx
+  participant Reader as FileReader
+  participant API as Modal endpoint
+  participant Viz as React components
 
-	User->>UI: Select WAV file
-	UI->>Browser: readAsArrayBuffer(file)
-	Browser-->>UI: ArrayBuffer
-	UI->>UI: Convert to base64
-	UI->>API: POST { audio_data }
-	API-->>UI: predictions + visualization + waveform
-	UI->>Viz: setVizData(response)
-	Viz-->>User: Render predictions + charts + feature maps
+  User->>UI: Select WAV file
+  UI->>Reader: readAsArrayBuffer(file)
+  Reader-->>UI: ArrayBuffer
+  UI->>UI: Convert to base64
+  UI->>API: POST audio_data payload
+  API-->>UI: Predictions plus visualization plus waveform
+  UI->>Viz: setVizData(response)
+  Viz-->>User: Render predictions and charts
 ```
 
 ### 3) Deployment topology (local dev and deployed)
 
 ```mermaid
 flowchart LR
-	SUB[Browser User] --> FE[Next.js frontend\nnpm run dev]
+  SUB["Browser user"] --> FE["Next.js frontend (npm run dev)"];
 
-	subgraph LocalMachine[Developer machine]
-		FE
-		CLI[Modal CLI]
-	end
+  subgraph LocalMachine["Developer machine"]
+    FE
+    CLI["Modal CLI"]
+  end
 
-	subgraph ModalCloud[Modal cloud]
-		DEVURL[Dev endpoint\nmodal serve main.py]
-		PRODURL[Deployed endpoint\nmodal deploy main.py]
-		INFER[AudioClassifier.inference]
-		DEVURL --> INFER
-		PRODURL --> INFER
-	end
+  subgraph ModalCloud["Modal cloud"]
+    DEVURL["Dev endpoint (modal serve main.py)"]
+    PRODURL["Deployed endpoint (modal deploy main.py)"]
+    INFER["AudioClassifier.inference"]
+    DEVURL --> INFER
+    PRODURL --> INFER
+  end
 
-	FE -->|POST audio_data| DEVURL
-	FE -. switch to stable URL .-> PRODURL
-	CLI -->|serve| DEVURL
-	CLI -->|deploy| PRODURL
+  FE -->|POST audio_data| DEVURL;
+  FE -. switch to stable URL .-> PRODURL;
+  CLI -->|serve| DEVURL;
+  CLI -->|deploy| PRODURL;
 ```
 
 ## Folder Map
