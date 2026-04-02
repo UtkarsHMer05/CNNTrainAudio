@@ -1,0 +1,10 @@
+{
+  "name": "cnntrainaudio-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix audio-cnn run dev",
+    "build": "npm --prefix audio-cnn run build",
+    "start": "npm --prefix audio-cnn run start",
+    "lint": "npm --prefix audio-cnn run lint"
+  }
+}
